@@ -9,56 +9,92 @@ import './landing.scss';
 type Instrument = {
     sym: string;
     price: number;
+    decimals: number;
     seedDelta: number;
 };
 
-type Victory = {
+type Trade = {
     id: number;
     name: string;
+    initials: string;
     instrument: string;
-    side: 'WON' | 'LOST';
-    amount: number;
+    side: 'BOUGHT' | 'SOLD';
+    pnl: number;
+    secondsAgo: number;
 };
 
 const INSTRUMENTS: Instrument[] = [
-    { sym: 'BTC/USD', price: 67_240, seedDelta: 0.7 },
-    { sym: 'ETH/USD', price: 3_512, seedDelta: -0.2 },
-    { sym: 'XAU/USD', price: 2_348, seedDelta: 0.3 },
-    { sym: 'EUR/USD', price: 1.0843, seedDelta: 0.05 },
-    { sym: 'GBP/USD', price: 1.2671, seedDelta: -0.04 },
-    { sym: 'USD/JPY', price: 154.23, seedDelta: 0.12 },
-    { sym: 'V75 INDEX', price: 312_487, seedDelta: 1.4 },
-    { sym: 'BOOM 1000', price: 8_412.6, seedDelta: -0.3 },
-    { sym: 'CRASH 500', price: 6_103.4, seedDelta: 0.6 },
-    { sym: 'SOL/USD', price: 168.42, seedDelta: -0.5 },
+    { sym: 'VOLATILITY 10 INDEX', price: 4_905.67, decimals: 2, seedDelta: 0.42 },
+    { sym: 'VOLATILITY 25 INDEX', price: 3_151.17, decimals: 2, seedDelta: 0.18 },
+    { sym: 'VOLATILITY 50 (1S) INDEX', price: 333_411.28, decimals: 2, seedDelta: -0.12 },
+    { sym: 'VOLATILITY 75 (1S) INDEX', price: 5_200.83, decimals: 2, seedDelta: 0.34 },
+    { sym: 'VOLATILITY 100 (1S) INDEX', price: 1_396.85, decimals: 2, seedDelta: -0.04 },
+    { sym: 'XAU/USD', price: 2_348.42, decimals: 2, seedDelta: 0.21 },
+    { sym: 'BTC/USD', price: 67_240.0, decimals: 2, seedDelta: 0.7 },
+    { sym: 'ETH/USD', price: 3_512.0, decimals: 2, seedDelta: -0.2 },
+    { sym: 'EUR/USD', price: 1.0843, decimals: 4, seedDelta: 0.05 },
+    { sym: 'GBP/USD', price: 1.2671, decimals: 4, seedDelta: -0.04 },
+    { sym: 'USD/JPY', price: 154.23, decimals: 3, seedDelta: 0.12 },
+    { sym: 'BOOM 1000', price: 8_412.6, decimals: 2, seedDelta: -0.3 },
+    { sym: 'CRASH 500', price: 6_103.4, decimals: 2, seedDelta: 0.6 },
+    { sym: 'SOL/USD', price: 168.42, decimals: 2, seedDelta: -0.5 },
 ];
 
-const WARRIOR_NAMES = [
-    'Kael the Bold',
-    'Mira Stormcaller',
-    'Goro Ironfist',
-    'Lyra Nightshade',
-    'Brann Wolfheart',
-    'Thalia Dawnstrike',
-    'Vex Hexblade',
-    'Aric Sunspear',
-    'Nyx Voidwalker',
-    'Roric Emberhand',
-    'Sira Bladewind',
-    'Daku Stormrune',
-    'Cyra Goldveil',
-    'Helga Pricewright',
-    'Ozzun the Quick',
-    'Ravia Pipfist',
+const TRADER_NAMES = [
+    'Marcus Vega',
+    'Aisha Okonkwo',
+    'Liam Carter',
+    'Priya Raman',
+    'Jin Park',
+    'Sofia Martins',
+    'Diego Santos',
+    'Hana Yamato',
+    'Tunde Bello',
+    'Elena Petrova',
+    'Amir Hassan',
+    'Ngozi Eze',
+    'Rafael Costa',
+    'Mei Zhang',
+    'Kwame Asante',
+    'Yara Khoury',
 ];
 
-const TOP_GUILDS = [
-    { name: 'The Iron Pip', points: 184_220 },
-    { name: 'House Volatility', points: 162_408 },
-    { name: 'Order of the Candle', points: 148_902 },
-    { name: 'The Bollinger Knights', points: 121_550 },
-    { name: 'Golden Cross Cabal', points: 108_730 },
+const TOP_TRADERS = [
+    { name: 'Marcus V.', tag: 'Synthetics specialist', basePoints: 18_420 },
+    { name: 'Aisha O.', tag: 'FX scalper', basePoints: 16_240 },
+    { name: 'Liam C.', tag: 'Crypto swing', basePoints: 14_890 },
+    { name: 'Priya R.', tag: 'Pattern hunter', basePoints: 12_155 },
+    { name: 'Jin P.', tag: 'Bot architect', basePoints: 10_873 },
 ];
+
+const QUOTES = [
+    {
+        text: '“The Dungeon Traders gave me the structure I was missing. I built my first profitable bot in a weekend — no code, just blocks.”',
+        name: 'Daniel R.',
+        role: 'Funded Trader · 14 months in',
+        initials: 'DR',
+    },
+    {
+        text: '“Live charts, instant execution, and a community that actually shares strategies. The closest I’ve found to a real trading floor online.”',
+        name: 'Sofia M.',
+        role: 'Synthetic Index Trader',
+        initials: 'SM',
+    },
+    {
+        text: '“I went from blowing demo accounts to running 4 strategies in parallel. The free bots library is genuinely a cheat code.”',
+        name: 'Kwame A.',
+        role: 'Algo trader · Lagos',
+        initials: 'KA',
+    },
+];
+
+const initials = (name: string) =>
+    name
+        .split(' ')
+        .map(p => p[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase();
 
 const fmt = (n: number, decimals = 2) =>
     n.toLocaleString('en-US', {
@@ -73,86 +109,15 @@ const fmtCompact = (n: number) => {
     return n.toFixed(0);
 };
 
-const Particles: React.FC = () => {
-    const ref = useRef<HTMLCanvasElement>(null);
-    useEffect(() => {
-        const canvas = ref.current;
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        let raf = 0;
-        let w = 0;
-        let h = 0;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-        type Spark = {
-            x: number;
-            y: number;
-            vy: number;
-            r: number;
-            hue: number;
-            life: number;
-        };
-        const sparks: Spark[] = [];
-
-        const resize = () => {
-            w = canvas.clientWidth;
-            h = canvas.clientHeight;
-            canvas.width = w * dpr;
-            canvas.height = h * dpr;
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        };
-        resize();
-        window.addEventListener('resize', resize);
-
-        const spawn = () => {
-            sparks.push({
-                x: Math.random() * w,
-                y: h + 10,
-                vy: 0.2 + Math.random() * 0.6,
-                r: 0.5 + Math.random() * 1.6,
-                hue: Math.random() < 0.5 ? 38 : Math.random() < 0.7 ? 18 : 285,
-                life: 1,
-            });
-        };
-
-        const tick = () => {
-            ctx.clearRect(0, 0, w, h);
-            if (sparks.length < 90 && Math.random() < 0.4) spawn();
-            for (let i = sparks.length - 1; i >= 0; i--) {
-                const s = sparks[i];
-                s.y -= s.vy;
-                s.x += Math.sin(s.y * 0.01) * 0.3;
-                s.life -= 0.0025;
-                if (s.life <= 0 || s.y < -10) {
-                    sparks.splice(i, 1);
-                    continue;
-                }
-                const alpha = Math.max(0, s.life) * 0.85;
-                ctx.beginPath();
-                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-                ctx.fillStyle = `hsla(${s.hue}, 90%, 65%, ${alpha})`;
-                ctx.shadowBlur = 12;
-                ctx.shadowColor = `hsla(${s.hue}, 90%, 60%, ${alpha})`;
-                ctx.fill();
-            }
-            raf = requestAnimationFrame(tick);
-        };
-        raf = requestAnimationFrame(tick);
-
-        return () => {
-            cancelAnimationFrame(raf);
-            window.removeEventListener('resize', resize);
-        };
-    }, []);
-    return <canvas ref={ref} className='dungeon__particles' />;
-};
+/* ───────────────────── live data hooks ───────────────────── */
 
 const useTicker = () => {
     const [items, setItems] = useState<Instrument[]>(() => INSTRUMENTS.map(i => ({ ...i })));
     const [deltas, setDeltas] = useState<Record<string, number>>(() =>
         Object.fromEntries(INSTRUMENTS.map(i => [i.sym, i.seedDelta]))
+    );
+    const [dirs, setDirs] = useState<Record<string, 'up' | 'down'>>(() =>
+        Object.fromEntries(INSTRUMENTS.map(i => [i.sym, i.seedDelta >= 0 ? 'up' : 'down']))
     );
 
     useEffect(() => {
@@ -172,73 +137,274 @@ const useTicker = () => {
                 });
                 return next;
             });
-        }, 1100);
-        return () => clearInterval(id);
-    }, []);
-
-    return { items, deltas };
-};
-
-const useLiveStats = () => {
-    const [warriors, setWarriors] = useState(2_184);
-    const [trades, setTrades] = useState(184_722);
-    const [gold, setGold] = useState(48_320_410);
-    const [winRate, setWinRate] = useState(67.2);
-
-    useEffect(() => {
-        const id = setInterval(() => {
-            setWarriors(w => Math.max(1_400, Math.min(3_200, w + Math.round((Math.random() - 0.45) * 18))));
-            setTrades(t => t + Math.floor(2 + Math.random() * 7));
-            setGold(g => g + Math.floor(80 + Math.random() * 1_400));
-            setWinRate(r => Math.max(58, Math.min(74, r + (Math.random() - 0.5) * 0.18)));
+            setDirs(prev => {
+                const next = { ...prev };
+                INSTRUMENTS.forEach(i => {
+                    next[i.sym] = Math.random() < 0.52 ? 'up' : 'down';
+                });
+                return next;
+            });
         }, 1200);
         return () => clearInterval(id);
     }, []);
 
-    return { warriors, trades, gold, winRate };
+    return { items, deltas, dirs };
 };
 
-const useVictoriesFeed = (instruments: Instrument[]) => {
-    const [feed, setFeed] = useState<Victory[]>([]);
-    const idRef = useRef(0);
-    const instrumentsRef = useRef(instruments);
+const useLiveStats = () => {
+    const [traders, setTraders] = useState(7_482);
+    const [trades, setTrades] = useState(184_722);
+    const [volume, setVolume] = useState(48_320_410);
+    const [winRate, setWinRate] = useState(67.2);
 
     useEffect(() => {
-        instrumentsRef.current = instruments;
+        const id = setInterval(() => {
+            setTraders(w => Math.max(5_000, Math.min(12_000, w + Math.round((Math.random() - 0.45) * 22))));
+            setTrades(t => t + Math.floor(2 + Math.random() * 8));
+            setVolume(g => g + Math.floor(120 + Math.random() * 1_800));
+            setWinRate(r => Math.max(58, Math.min(74, r + (Math.random() - 0.5) * 0.18)));
+        }, 1300);
+        return () => clearInterval(id);
+    }, []);
+
+    return { traders, trades, volume, winRate };
+};
+
+const useTradesFeed = (instruments: Instrument[]) => {
+    const [feed, setFeed] = useState<Trade[]>([]);
+    const idRef = useRef(0);
+    const insRef = useRef(instruments);
+
+    useEffect(() => {
+        insRef.current = instruments;
     }, [instruments]);
 
     useEffect(() => {
         const push = () => {
-            const list = instrumentsRef.current;
+            const list = insRef.current;
             const ins = list[Math.floor(Math.random() * list.length)];
-            const wonRoll = Math.random();
-            const side: Victory['side'] = wonRoll < 0.68 ? 'WON' : 'LOST';
-            const amount =
-                side === 'WON' ? 12 + Math.random() * 1_240 : -(8 + Math.random() * 740);
+            const win = Math.random() < 0.68;
+            const pnl = win ? 14 + Math.random() * 1_320 : -(10 + Math.random() * 780);
+            const name = TRADER_NAMES[Math.floor(Math.random() * TRADER_NAMES.length)];
             idRef.current += 1;
-            const entry = {
+            const entry: Trade = {
                 id: idRef.current,
-                name: WARRIOR_NAMES[Math.floor(Math.random() * WARRIOR_NAMES.length)],
+                name,
+                initials: initials(name),
                 instrument: ins.sym,
-                side,
-                amount,
+                side: Math.random() < 0.5 ? 'BOUGHT' : 'SOLD',
+                pnl,
+                secondsAgo: 0,
             };
-            setFeed(prev => [entry, ...prev].slice(0, 8));
+            setFeed(prev => [entry, ...prev].slice(0, 7));
         };
-        // seed initial feed
         for (let i = 0; i < 6; i++) push();
         const id = setInterval(push, 2_400);
-        return () => clearInterval(id);
+        const ageId = setInterval(() => {
+            setFeed(prev => prev.map(t => ({ ...t, secondsAgo: t.secondsAgo + 1 })));
+        }, 1_000);
+        return () => {
+            clearInterval(id);
+            clearInterval(ageId);
+        };
     }, []);
 
     return feed;
 };
 
+/* ───────────────────── hero chart card ───────────────────── */
+
+type ChartPoint = { x: number; y: number };
+
+const useChartSeries = (count = 60) => {
+    const [series, setSeries] = useState<number[]>(() => {
+        const arr: number[] = [];
+        let v = 50;
+        for (let i = 0; i < count; i++) {
+            v += (Math.random() - 0.45) * 6;
+            v = Math.max(10, Math.min(95, v));
+            arr.push(v);
+        }
+        return arr;
+    });
+
+    useEffect(() => {
+        const id = setInterval(() => {
+            setSeries(prev => {
+                const last = prev[prev.length - 1];
+                const next = Math.max(10, Math.min(95, last + (Math.random() - 0.5) * 6));
+                return [...prev.slice(1), next];
+            });
+        }, 800);
+        return () => clearInterval(id);
+    }, []);
+
+    return series;
+};
+
+const ChartPreview: React.FC<{ instrument: Instrument; deltaPct: number }> = ({ instrument, deltaPct }) => {
+    const series = useChartSeries(60);
+    const w = 600;
+    const h = 240;
+    const pad = 8;
+
+    const points: ChartPoint[] = useMemo(() => {
+        const min = Math.min(...series);
+        const max = Math.max(...series);
+        const range = Math.max(1, max - min);
+        const stepX = (w - pad * 2) / (series.length - 1);
+        return series.map((v, i) => ({
+            x: pad + i * stepX,
+            y: pad + ((max - v) / range) * (h - pad * 2),
+        }));
+    }, [series]);
+
+    const linePath = useMemo(() => {
+        if (!points.length) return '';
+        return points
+            .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`)
+            .join(' ');
+    }, [points]);
+
+    const areaPath = useMemo(() => {
+        if (!points.length) return '';
+        const line = points
+            .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`)
+            .join(' ');
+        const last = points[points.length - 1];
+        const first = points[0];
+        return `${line} L ${last.x.toFixed(2)} ${h - pad} L ${first.x.toFixed(2)} ${h - pad} Z`;
+    }, [points]);
+
+    const isUp = deltaPct >= 0;
+    const stroke = isUp ? 'var(--dt-green)' : 'var(--dt-red-bright)';
+    const last = points[points.length - 1];
+
+    return (
+        <div className='dt__show-chart'>
+            <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio='none'>
+                <defs>
+                    <linearGradient id='dt-area-up' x1='0' x2='0' y1='0' y2='1'>
+                        <stop offset='0%' stopColor='#1ec885' stopOpacity='0.32' />
+                        <stop offset='100%' stopColor='#1ec885' stopOpacity='0' />
+                    </linearGradient>
+                    <linearGradient id='dt-area-down' x1='0' x2='0' y1='0' y2='1'>
+                        <stop offset='0%' stopColor='#ed2837' stopOpacity='0.32' />
+                        <stop offset='100%' stopColor='#ed2837' stopOpacity='0' />
+                    </linearGradient>
+                </defs>
+                {/* grid */}
+                {[0.25, 0.5, 0.75].map(g => (
+                    <line
+                        key={g}
+                        x1={pad}
+                        x2={w - pad}
+                        y1={pad + (h - pad * 2) * g}
+                        y2={pad + (h - pad * 2) * g}
+                        stroke='rgba(255,255,255,0.04)'
+                        strokeDasharray='3 4'
+                    />
+                ))}
+                <path d={areaPath} fill={isUp ? 'url(#dt-area-up)' : 'url(#dt-area-down)'} />
+                <path d={linePath} fill='none' stroke={stroke} strokeWidth={2.2} strokeLinejoin='round' strokeLinecap='round' />
+                {last && (
+                    <>
+                        <circle cx={last.x} cy={last.y} r={6} fill={stroke} opacity={0.18} />
+                        <circle cx={last.x} cy={last.y} r={3} fill={stroke} />
+                    </>
+                )}
+            </svg>
+        </div>
+    );
+};
+
+/* ───────────────────── icons ───────────────────── */
+
+const Icon = {
+    Bolt: () => (
+        <svg viewBox='0 0 24 24' fill='currentColor' aria-hidden>
+            <path d='M13 2 4 14h6l-1 8 9-12h-6l1-8z' />
+        </svg>
+    ),
+    Arrow: () => (
+        <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden>
+            <path d='M5 12h14M13 5l7 7-7 7' />
+        </svg>
+    ),
+    Rocket: () => (
+        <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden>
+            <path d='M14 4s5-1 6 0 0 6 0 6l-8 8-3-3 5-5z' />
+            <path d='M9 11l-4 1-2 2 3 3 2-2 1-4z' />
+        </svg>
+    ),
+    Chart: () => (
+        <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden>
+            <path d='M4 19h16M6 16V9M11 16V5M16 16v-7M21 16v-3' />
+        </svg>
+    ),
+    Cpu: () => (
+        <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden>
+            <rect x='5' y='5' width='14' height='14' rx='2' />
+            <rect x='9' y='9' width='6' height='6' />
+            <path d='M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3' />
+        </svg>
+    ),
+    Layers: () => (
+        <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden>
+            <path d='M12 2 2 8l10 6 10-6-10-6z' />
+            <path d='M2 16l10 6 10-6M2 12l10 6 10-6' />
+        </svg>
+    ),
+    Search: () => (
+        <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden>
+            <circle cx='11' cy='11' r='7' />
+            <path d='m21 21-4.3-4.3' />
+        </svg>
+    ),
+    Users: () => (
+        <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden>
+            <path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2' />
+            <circle cx='9' cy='7' r='4' />
+            <path d='M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75' />
+        </svg>
+    ),
+    Cup: () => (
+        <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden>
+            <path d='M6 4h12v6a6 6 0 0 1-12 0V4z' />
+            <path d='M6 6H3a3 3 0 0 0 3 3M18 6h3a3 3 0 0 1-3 3M9 22h6M12 18v4' />
+        </svg>
+    ),
+    Star: () => (
+        <svg viewBox='0 0 24 24' fill='currentColor' aria-hidden>
+            <path d='M12 2l3 7h7l-5.5 4.5L18.5 22 12 17.7 5.5 22l2-8.5L2 9h7z' />
+        </svg>
+    ),
+    Shield: () => (
+        <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden>
+            <path d='M12 2 4 6v6c0 5 3.5 9 8 10 4.5-1 8-5 8-10V6l-8-4z' />
+            <path d='m9 12 2 2 4-4' />
+        </svg>
+    ),
+    Tick: () => (
+        <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2.5' aria-hidden>
+            <path d='M5 13l4 4L19 7' />
+        </svg>
+    ),
+    SmallChart: () => (
+        <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden>
+            <path d='m3 17 5-5 4 4 9-10' />
+            <path d='M14 6h7v7' />
+        </svg>
+    ),
+};
+
+/* ───────────────────── component ───────────────────── */
+
 const Landing: React.FC = () => {
     const navigate = useNavigate();
-    const { items, deltas } = useTicker();
+    const { items, deltas, dirs } = useTicker();
     const stats = useLiveStats();
-    const feed = useVictoriesFeed(items);
+    const feed = useTradesFeed(items);
     const [loggingIn, setLoggingIn] = useState(false);
 
     const handleEnter = useCallback(async () => {
@@ -267,28 +433,27 @@ const Landing: React.FC = () => {
     }, [navigate]);
 
     const tickerItems = useMemo(() => items.concat(items), [items]);
+    const heroInstrument = items.find(i => i.sym === 'VOLATILITY 75 (1S) INDEX') ?? items[0];
+    const heroDelta = deltas[heroInstrument?.sym] ?? 0;
 
     return (
-        <div className='dungeon'>
-            <div className='dungeon__noise' />
-            <Particles />
-
+        <div className='dt'>
             {/* live ticker */}
-            <div className='dungeon__ticker'>
-                <div className='dungeon__ticker-label'>Live Oracle</div>
-                <div className='dungeon__ticker-track'>
-                    <div className='dungeon__ticker-stream'>
+            <div className='dt__ticker'>
+                <div className='dt__ticker-track'>
+                    <div className='dt__ticker-stream'>
                         {tickerItems.map((it, idx) => {
                             const d = deltas[it.sym] || 0;
-                            const dir = d >= 0 ? 'up' : 'down';
-                            const decimals = it.price > 1000 ? 2 : 4;
+                            const dir = dirs[it.sym] || (d >= 0 ? 'up' : 'down');
                             return (
-                                <div className='dungeon__ticker-item' key={`${it.sym}-${idx}`}>
-                                    <span className='dungeon__ticker-item__sym'>{it.sym}</span>
-                                    <span className='dungeon__ticker-item__price'>{fmt(it.price, decimals)}</span>
-                                    <span className={`dungeon__ticker-item__delta ${dir}`}>
-                                        {d >= 0 ? '+' : ''}
-                                        {d.toFixed(2)}%
+                                <div className='dt__ticker-item' key={`${it.sym}-${idx}`}>
+                                    <span className='dt__ticker-item__icon'>
+                                        <Icon.SmallChart />
+                                    </span>
+                                    <span className='dt__ticker-item__sym'>{it.sym}</span>
+                                    <span className={`dt__ticker-item__price ${dir}`}>{fmt(it.price, it.decimals)}</span>
+                                    <span className={`dt__ticker-item__delta ${d >= 0 ? 'up' : 'down'}`}>
+                                        {d >= 0 ? '▲' : '▼'} {Math.abs(d).toFixed(2)}%
                                     </span>
                                 </div>
                             );
@@ -297,227 +462,383 @@ const Landing: React.FC = () => {
                 </div>
             </div>
 
-            <div className='dungeon__shell'>
-                {/* nav */}
-                <nav className='dungeon__nav'>
-                    <div className='dungeon__nav-brand'>
-                        <div className='dungeon__nav-sigil'>D</div>
-                        <div className='dungeon__nav-title'>The Dungeon Traders</div>
+            {/* sticky header */}
+            <header className='dt__header'>
+                <nav className='dt__nav'>
+                    <div className='dt__nav-brand'>
+                        <div className='dt__nav-logo'>
+                            <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2.5'>
+                                <path d='m3 17 5-5 4 4 9-10' />
+                                <path d='M14 6h7v7' />
+                            </svg>
+                        </div>
+                        <div className='dt__nav-name'>
+                            The Dungeon <em>Traders</em>
+                        </div>
                     </div>
-                    <div className='dungeon__nav-links'>
-                        <a href='#tomes'>The Tomes</a>
-                        <a href='#hall'>Hall of Heroes</a>
-                        <a href='#rite'>The Rite</a>
+                    <div className='dt__nav-links'>
+                        <a className='is-active' href='#home'>
+                            Home
+                        </a>
+                        <a href='#start'>Start Here</a>
+                        <a href='#software'>Software</a>
+                        <a href='#academy'>Academy</a>
+                        <a href='#analysis'>Analysis Lab</a>
+                        <a href='#voices'>Testimonials</a>
+                        <a href='#join'>Contact</a>
                     </div>
-                    <div className='dungeon__nav-cta'>
-                        <button className='dungeon__btn dungeon__btn--ghost' onClick={handleSignup}>
-                            Become a Warrior
+                    <div className='dt__nav-actions'>
+                        <button className='dt__btn dt__btn--text' onClick={handleExplore}>
+                            <Icon.Search />
                         </button>
                         <button
-                            className='dungeon__btn dungeon__btn--gold'
+                            className='dt__btn dt__btn--dark'
                             onClick={handleEnter}
                             disabled={loggingIn}
                         >
-                            {loggingIn ? 'Opening Gate…' : 'Log In'}
+                            {loggingIn ? 'Signing in…' : 'Sign In'}
                         </button>
                     </div>
                 </nav>
+            </header>
 
-                {/* hero */}
-                <section className='dungeon__hero'>
+            {/* hero */}
+            <section id='home' className='dt__hero'>
+                <div className='dt__hero-grid' />
+                <div className='dt__hero-inner'>
                     <div>
-                        <div className='dungeon__hero-eyebrow'>
-                            <span /> Markets are open · forge your strategy
+                        <div className='dt__hero-eyebrow'>
+                            <Icon.Bolt /> No Experience Required
                         </div>
-                        <h1 className='dungeon__hero-title'>
-                            Brave the markets. <em>Conquer the volatility.</em> Claim your treasure.
+                        <h1 className='dt__hero-title'>
+                            Trade Like a <em>Legend</em>
                         </h1>
-                        <p className='dungeon__hero-sub'>
-                            The Dungeon Traders is where strategists become legends. Forge automated battle-bots,
-                            scout the live charts, and battle synthetic indices and FX pairs around the clock —
-                            no coding spells required.
+                        <p className='dt__hero-sub'>
+                            Master the markets with The Dungeon Traders. Battle-tested bots, expert strategies,
+                            live analysis, and a community of traders who actually share what works — built on
+                            top of the Deriv platform.
                         </p>
-                        <div className='dungeon__hero-cta'>
+                        <div className='dt__hero-cta'>
                             <button
-                                className='dungeon__btn dungeon__btn--ember'
+                                className='dt__btn dt__btn--red'
                                 onClick={handleEnter}
                                 disabled={loggingIn}
                             >
-                                {loggingIn ? 'Summoning Portal…' : 'Enter The Dungeon'}
+                                <Icon.Rocket />
+                                {loggingIn ? 'Opening Account…' : 'Create Free Trading Account'}
+                                <Icon.Arrow />
                             </button>
-                            <button className='dungeon__btn dungeon__btn--ghost' onClick={handleExplore}>
-                                Explore Trading Hall
+                            <button className='dt__btn dt__btn--ghost' onClick={handleExplore}>
+                                Start Trading Now <Icon.Arrow />
                             </button>
                         </div>
-                        <div className='dungeon__hero-trust'>
-                            <span className='dungeon__hero-trust-pip' />
-                            {stats.warriors.toLocaleString()} warriors online · markets streaming live
-                        </div>
-                    </div>
-
-                    <div className='dungeon__orb' aria-hidden>
-                        <div className='dungeon__orb-ring' />
-                        <div className='dungeon__orb-ring dungeon__orb-ring--mid' />
-                        <div className='dungeon__orb-ring dungeon__orb-ring--inner' />
-                        <span className='dungeon__orb-rune dungeon__orb-rune--n'>᛫ ᚠ ᛫</span>
-                        <span className='dungeon__orb-rune dungeon__orb-rune--e'>᛫ ᚱ ᛫</span>
-                        <span className='dungeon__orb-rune dungeon__orb-rune--s'>᛫ ᚷ ᛫</span>
-                        <span className='dungeon__orb-rune dungeon__orb-rune--w'>᛫ ᛟ ᛫</span>
-                        <div className='dungeon__orb-core' />
-                        <div className='dungeon__orb-stat'>
-                            Win-rate · <b>{stats.winRate.toFixed(1)}%</b>
-                        </div>
-                    </div>
-                </section>
-
-                {/* live stats */}
-                <section className='dungeon__stats'>
-                    <div className='dungeon__stats-card'>
-                        <div className='dungeon__stats-label'>Warriors Online</div>
-                        <div className='dungeon__stats-value'>{stats.warriors.toLocaleString()}</div>
-                        <div className='dungeon__stats-foot'>● Streaming live</div>
-                    </div>
-                    <div className='dungeon__stats-card'>
-                        <div className='dungeon__stats-label'>Trades Cast (24h)</div>
-                        <div className='dungeon__stats-value'>{stats.trades.toLocaleString()}</div>
-                        <div className='dungeon__stats-foot'>▲ +{Math.floor(2 + Math.random() * 6)} just now</div>
-                    </div>
-                    <div className='dungeon__stats-card'>
-                        <div className='dungeon__stats-label'>Gold Mined (USD)</div>
-                        <div className='dungeon__stats-value'>${fmtCompact(stats.gold)}</div>
-                        <div className='dungeon__stats-foot'>▲ Treasury growing</div>
-                    </div>
-                    <div className='dungeon__stats-card'>
-                        <div className='dungeon__stats-label'>Guild Win-Rate</div>
-                        <div className='dungeon__stats-value'>{stats.winRate.toFixed(1)}%</div>
-                        <div
-                            className={`dungeon__stats-foot ${stats.winRate < 65 ? 'down' : ''}`}
-                        >
-                            {stats.winRate >= 65 ? '▲' : '▼'} Last 1,000 contracts
-                        </div>
-                    </div>
-                </section>
-
-                {/* features */}
-                <section id='tomes' className='dungeon__section'>
-                    <div className='dungeon__section-eyebrow'>The Sacred Tomes</div>
-                    <h2 className='dungeon__section-title'>Three artifacts. Endless strategies.</h2>
-                    <p className='dungeon__section-sub'>
-                        Every dungeoneer needs the right gear. These are the relics that turn raw market chaos
-                        into repeatable, battle-tested loot.
-                    </p>
-
-                    <div className='dungeon__tomes'>
-                        <div className='dungeon__tome'>
-                            <div className='dungeon__tome-icon'>⚒</div>
-                            <h3 className='dungeon__tome-title'>The Forge</h3>
-                            <p className='dungeon__tome-text'>
-                                Drag &amp; drop blocks to craft trading bots without writing a single rune of code.
-                                Stack quick strategies, save your blueprints, and unleash them on demo or real markets.
-                            </p>
-                            <div className='dungeon__tome-tag'>● Bot Builder</div>
+                        <div className='dt__hero-trust'>
+                            <span className='dt__hero-trust-dot' />
+                            Free demo account · No credit card required · 24/7 support
                         </div>
 
-                        <div className='dungeon__tome'>
-                            <div className='dungeon__tome-icon'>🜔</div>
-                            <h3 className='dungeon__tome-title'>The Battlemap</h3>
-                            <p className='dungeon__tome-text'>
-                                Live candlestick charts, indicators, and tick-by-tick depth on synthetics, FX,
-                                and crypto. Scout the next move before you swing your blade.
-                            </p>
-                            <div className='dungeon__tome-tag'>● Live Charting</div>
-                        </div>
-
-                        <div className='dungeon__tome'>
-                            <div className='dungeon__tome-icon'>✦</div>
-                            <h3 className='dungeon__tome-title'>The Auto-Quests</h3>
-                            <p className='dungeon__tome-text'>
-                                Curated bot templates from veteran adventurers. Load a quest, tweak your stake,
-                                and let the dungeon do the heavy lifting around the clock.
-                            </p>
-                            <div className='dungeon__tome-tag'>● Free Bots Library</div>
-                        </div>
-                    </div>
-                </section>
-
-                {/* live feed + leaderboard */}
-                <section id='hall' className='dungeon__section'>
-                    <div className='dungeon__section-eyebrow'>Hall of Heroes</div>
-                    <h2 className='dungeon__section-title'>Victories streaming from the deep.</h2>
-                    <p className='dungeon__section-sub'>
-                        Every blow landed, every pip claimed. Watch the dungeon breathe in real time.
-                    </p>
-
-                    <div className='dungeon__victories'>
-                        <div className='dungeon__feed'>
-                            <div className='dungeon__feed-head'>
-                                <div className='dungeon__feed-title'>Live Battle Feed</div>
-                                <div className='dungeon__feed-live'>Live</div>
+                        <div className='dt__hero-stats'>
+                            <div className='dt__hero-stat'>
+                                <div className='dt__hero-stat__icon icon-users'>
+                                    <Icon.Users />
+                                </div>
+                                <div>
+                                    <div className='dt__hero-stat__value'>
+                                        {stats.traders.toLocaleString()}+
+                                    </div>
+                                    <div className='dt__hero-stat__label'>Active Traders</div>
+                                </div>
                             </div>
-                            <ul className='dungeon__feed-list'>
-                                {feed.map(v => (
-                                    <li key={v.id} className='dungeon__feed-item'>
-                                        <div className='dungeon__feed-item__name'>{v.name}</div>
-                                        <div className='dungeon__feed-item__action'>
-                                            {v.side === 'WON' ? 'claimed treasure on' : 'fell to'} {v.instrument}
-                                        </div>
-                                        <div
-                                            className={`dungeon__feed-item__amount ${v.amount >= 0 ? 'up' : 'down'}`}
-                                        >
-                                            {v.amount >= 0 ? '+' : '−'}${fmt(Math.abs(v.amount), 2)}
-                                        </div>
-                                    </li>
-                                ))}
-                            </ul>
+                            <div className='dt__hero-stat'>
+                                <div className='dt__hero-stat__icon icon-cup'>
+                                    <Icon.Cup />
+                                </div>
+                                <div>
+                                    <div className='dt__hero-stat__value'>5+ Years</div>
+                                    <div className='dt__hero-stat__label'>Experience</div>
+                                </div>
+                            </div>
+                            <div className='dt__hero-stat'>
+                                <div className='dt__hero-stat__icon icon-star'>
+                                    <Icon.Star />
+                                </div>
+                                <div>
+                                    <div className='dt__hero-stat__value'>4.8★</div>
+                                    <div className='dt__hero-stat__label'>Average Rating</div>
+                                </div>
+                            </div>
+                            <div className='dt__hero-stat'>
+                                <div className='dt__hero-stat__icon icon-shield'>
+                                    <Icon.Shield />
+                                </div>
+                                <div>
+                                    <div className='dt__hero-stat__value'>Trusted</div>
+                                    <div className='dt__hero-stat__label'>Platform</div>
+                                </div>
+                            </div>
                         </div>
+                    </div>
 
-                        <div className='dungeon__rank'>
-                            <h3 className='dungeon__rank-title'>Top Guilds (Season VII)</h3>
-                            {TOP_GUILDS.map((g, i) => (
-                                <div className='dungeon__rank-row' key={g.name}>
-                                    <div className='dungeon__rank-pos'>{String(i + 1).padStart(2, '0')}</div>
-                                    <div className='dungeon__rank-name'>{g.name}</div>
-                                    <div className='dungeon__rank-points'>
-                                        {(g.points + Math.floor(stats.trades / 18)).toLocaleString()} XP
+                    {/* live chart card */}
+                    <div className='dt__show'>
+                        <div className='dt__show-pulse'>Live</div>
+                        <div className='dt__show-head'>
+                            <div className='dt__show-title'>
+                                <span className='dt__show-title-pair'>{heroInstrument?.sym}</span>
+                                <span className='dt__show-title-tag'>1S Tick</span>
+                            </div>
+                            <div className='dt__show-price'>
+                                {fmt(heroInstrument?.price ?? 0, heroInstrument?.decimals ?? 2)}
+                                <small style={{ color: heroDelta >= 0 ? 'var(--dt-green)' : 'var(--dt-red-bright)' }}>
+                                    {heroDelta >= 0 ? '▲' : '▼'} {Math.abs(heroDelta).toFixed(2)}%
+                                </small>
+                            </div>
+                        </div>
+                        <ChartPreview instrument={heroInstrument} deltaPct={heroDelta} />
+                        <div className='dt__show-feet'>
+                            <div className='dt__show-feet-cell'>
+                                <div className='dt__show-feet-cell__label'>Bid</div>
+                                <div className='dt__show-feet-cell__value'>
+                                    {fmt((heroInstrument?.price ?? 0) - 0.42, heroInstrument?.decimals ?? 2)}
+                                </div>
+                            </div>
+                            <div className='dt__show-feet-cell'>
+                                <div className='dt__show-feet-cell__label'>Ask</div>
+                                <div className='dt__show-feet-cell__value'>
+                                    {fmt((heroInstrument?.price ?? 0) + 0.38, heroInstrument?.decimals ?? 2)}
+                                </div>
+                            </div>
+                            <div className='dt__show-feet-cell'>
+                                <div className='dt__show-feet-cell__label'>Vol 24h</div>
+                                <div className='dt__show-feet-cell__value'>${fmtCompact(stats.volume / 4)}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* live counters */}
+            <section className='dt__section' id='start' style={{ paddingTop: 0 }}>
+                <div className='dt__counters'>
+                    <div className='dt__counters-cell'>
+                        <div className='dt__counters-label'>Traders Online Now</div>
+                        <div className='dt__counters-value'>{stats.traders.toLocaleString()}</div>
+                        <div className='dt__counters-foot'>● Live</div>
+                    </div>
+                    <div className='dt__counters-cell'>
+                        <div className='dt__counters-label'>Trades Executed (24h)</div>
+                        <div className='dt__counters-value'>{stats.trades.toLocaleString()}</div>
+                        <div className='dt__counters-foot'>▲ +{Math.floor(2 + Math.random() * 6)} just now</div>
+                    </div>
+                    <div className='dt__counters-cell'>
+                        <div className='dt__counters-label'>Volume Traded (USD)</div>
+                        <div className='dt__counters-value'>${fmtCompact(stats.volume)}</div>
+                        <div className='dt__counters-foot'>▲ Streaming</div>
+                    </div>
+                    <div className='dt__counters-cell'>
+                        <div className='dt__counters-label'>Win-Rate (1k contracts)</div>
+                        <div className='dt__counters-value'>{stats.winRate.toFixed(1)}%</div>
+                        <div className={`dt__counters-foot ${stats.winRate < 65 ? 'down' : ''}`}>
+                            {stats.winRate >= 65 ? '▲' : '▼'} Last hour
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* software / features */}
+            <section className='dt__section dt__section--dark' id='software'>
+                <div className='dt__section-inner'>
+                    <div className='dt__section-head'>
+                        <div className='dt__section-eyebrow'>The Software</div>
+                        <h2 className='dt__section-title'>
+                            Three weapons. <em>Endless edge.</em>
+                        </h2>
+                        <p className='dt__section-sub'>
+                            Every Dungeon Trader gets the same arsenal: a no-code bot forge, live institutional-grade
+                            charts, and a vault of pre-built strategies tested on real market conditions.
+                        </p>
+                    </div>
+
+                    <div className='dt__features'>
+                        <div className='dt__feature'>
+                            <div className='dt__feature-icon'>
+                                <Icon.Cpu />
+                            </div>
+                            <h3 className='dt__feature-title'>Bot Forge</h3>
+                            <p className='dt__feature-text'>
+                                Drag-and-drop blocks to build custom trading bots — no code, no math degree. Stack
+                                conditions, attach indicators, set risk, and deploy on demo or live.
+                            </p>
+                            <div className='dt__feature-link'>
+                                Open Bot Builder <Icon.Arrow />
+                            </div>
+                        </div>
+                        <div className='dt__feature'>
+                            <div className='dt__feature-icon'>
+                                <Icon.Chart />
+                            </div>
+                            <h3 className='dt__feature-title'>Analysis Lab</h3>
+                            <p className='dt__feature-text'>
+                                Live candlesticks, indicators, and tick-by-tick depth on synthetics, FX, and crypto.
+                                Spot the move before you swing.
+                            </p>
+                            <div className='dt__feature-link'>
+                                Launch Charts <Icon.Arrow />
+                            </div>
+                        </div>
+                        <div className='dt__feature'>
+                            <div className='dt__feature-icon'>
+                                <Icon.Layers />
+                            </div>
+                            <h3 className='dt__feature-title'>Strategy Vault</h3>
+                            <p className='dt__feature-text'>
+                                12+ ready-to-load bots from veteran traders — Speed Trading, AI Trading, Pattern
+                                Analysis. Tweak the stake, hit run, and let it work around the clock.
+                            </p>
+                            <div className='dt__feature-link'>
+                                Browse Free Bots <Icon.Arrow />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* live trades + leaderboard */}
+            <section className='dt__section' id='analysis'>
+                <div className='dt__section-head'>
+                    <div className='dt__section-eyebrow'>Analysis Lab · Live</div>
+                    <h2 className='dt__section-title'>
+                        See the floor in <em>real time.</em>
+                    </h2>
+                    <p className='dt__section-sub'>
+                        Every trade, every win, every leaderboard move — streamed straight from the Dungeon
+                        Traders battlefield.
+                    </p>
+                </div>
+
+                <div className='dt__live'>
+                    <div className='dt__panel'>
+                        <div className='dt__panel-head'>
+                            <div className='dt__panel-title'>Live Trades Feed</div>
+                            <div className='dt__panel-live'>Streaming</div>
+                        </div>
+                        <div className='dt__panel-body'>
+                            {feed.map(t => (
+                                <div className='dt__feed-row' key={t.id}>
+                                    <div className='dt__feed-row__avatar'>{t.initials}</div>
+                                    <div className='dt__feed-row__main'>
+                                        <div className='dt__feed-row__name'>{t.name}</div>
+                                        <div className='dt__feed-row__action'>
+                                            {t.side === 'BOUGHT' ? 'opened long on' : 'opened short on'}{' '}
+                                            <b>{t.instrument}</b>
+                                            <span className='dt__feed-row__time'>
+                                                {t.secondsAgo === 0 ? 'just now' : `${t.secondsAgo}s ago`}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div className={`dt__feed-row__amount ${t.pnl >= 0 ? 'up' : 'down'}`}>
+                                        {t.pnl >= 0 ? '+' : '−'}${fmt(Math.abs(t.pnl), 2)}
                                     </div>
                                 </div>
                             ))}
                         </div>
                     </div>
-                </section>
 
-                {/* CTA */}
-                <section id='rite' className='dungeon__cta'>
-                    <h2>The gate stands open. Will you cross?</h2>
+                    <div className='dt__panel'>
+                        <div className='dt__panel-head'>
+                            <div className='dt__panel-title'>Top Traders · Season VII</div>
+                            <div className='dt__panel-live'>Live</div>
+                        </div>
+                        <div className='dt__panel-body'>
+                            {TOP_TRADERS.map((t, i) => (
+                                <div className='dt__rank-row' key={t.name}>
+                                    <div className={`dt__rank-pos ${i < 3 ? 'top' : ''}`}>
+                                        {String(i + 1).padStart(2, '0')}
+                                    </div>
+                                    <div className='dt__rank-meta'>
+                                        <div className='dt__rank-name'>{t.name}</div>
+                                        <div className='dt__rank-tag'>{t.tag}</div>
+                                    </div>
+                                    <div className='dt__rank-points'>
+                                        +{(t.basePoints + Math.floor(stats.trades / (40 + i * 6))).toLocaleString()}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* testimonials */}
+            <section className='dt__section dt__section--dark' id='voices'>
+                <div className='dt__section-inner'>
+                    <div className='dt__section-head'>
+                        <div className='dt__section-eyebrow'>Trader Voices</div>
+                        <h2 className='dt__section-title'>
+                            What our community is <em>actually</em> saying.
+                        </h2>
+                        <p className='dt__section-sub'>
+                            No paid actors. No screenshots. Real traders who put in the screen time.
+                        </p>
+                    </div>
+
+                    <div className='dt__quotes'>
+                        {QUOTES.map(q => (
+                            <div className='dt__quote' key={q.name}>
+                                <div className='dt__quote-rate'>★★★★★</div>
+                                <p className='dt__quote-text'>{q.text}</p>
+                                <div className='dt__quote-who'>
+                                    <div className='dt__quote-avatar'>{q.initials}</div>
+                                    <div>
+                                        <div className='dt__quote-name'>{q.name}</div>
+                                        <div className='dt__quote-role'>{q.role}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* CTA */}
+            <section className='dt__section dt__section--cta' id='join'>
+                <div className='dt__cta'>
+                    <h2>
+                        Ready to trade like a <em>legend?</em>
+                    </h2>
                     <p>
-                        Sign in with your Deriv keystone or carve a new identity into the stone. Either path
-                        leads to the same hall — the markets, the bots, the loot.
+                        Open a free demo account in under a minute, or sign in with your Deriv credentials and
+                        jump straight into the dungeon.
                     </p>
-                    <div className='dungeon__cta-actions'>
+                    <div className='dt__cta-actions'>
                         <button
-                            className='dungeon__btn dungeon__btn--ember'
+                            className='dt__btn dt__btn--red'
                             onClick={handleEnter}
                             disabled={loggingIn}
                         >
-                            {loggingIn ? 'Opening Gate…' : 'Enter The Dungeon'}
+                            <Icon.Rocket />
+                            {loggingIn ? 'Opening Account…' : 'Create Free Trading Account'}
+                            <Icon.Arrow />
                         </button>
-                        <button className='dungeon__btn dungeon__btn--gold' onClick={handleSignup}>
-                            Become a Warrior
+                        <button className='dt__btn dt__btn--dark' onClick={handleSignup}>
+                            Open Live Account
                         </button>
-                        <button className='dungeon__btn dungeon__btn--ghost' onClick={handleExplore}>
-                            Peek the Trading Hall
+                        <button className='dt__btn dt__btn--ghost' onClick={handleExplore}>
+                            Explore the Trading Hall <Icon.Arrow />
                         </button>
                     </div>
-                </section>
+                </div>
+            </section>
 
-                <footer className='dungeon__foot'>
-                    <div>The Dungeon Traders · forged on the Deriv keep</div>
+            <footer className='dt__foot'>
+                <div className='dt__foot-inner'>
+                    <div>© {new Date().getFullYear()} The Dungeon Traders · powered by the Deriv platform</div>
                     <small>
-                        Trading involves risk. Names and figures in the Hall of Heroes are illustrative and
+                        Trading carries risk. Live numbers and trader names on this page are illustrative and
                         regenerated locally for ambience.
                     </small>
-                </footer>
-            </div>
+                </div>
+            </footer>
         </div>
     );
 };
