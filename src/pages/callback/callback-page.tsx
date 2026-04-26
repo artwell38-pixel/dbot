@@ -102,14 +102,14 @@ const CallbackPage = () => {
                 // Determine the appropriate currency to use
                 const selected_currency = getSelectedCurrency(tokens, clientAccounts, state);
 
-                window.location.replace(window.location.origin + `bot/?account=${selected_currency}`);
+                window.location.replace(window.location.origin + `/dashboard?account=${selected_currency}`);
             }}
             renderReturnButton={() => {
                 return (
                     <Button
                         className='callback-return-button'
                         onClick={() => {
-                            window.location.href = '/';
+                            window.location.href = '/dashboard';
                         }}
                     >
                         {'Return to Bot'}

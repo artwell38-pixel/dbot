@@ -83,6 +83,26 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+### "The Dungeon Traders" Landing Page (April 2026)
+- Added a standalone, dungeon/RPG-themed landing page at `/` with live updates
+- Live price ticker (simulated random-walk on BTC, ETH, XAU, FX, synthetics)
+- Animated particle background, glowing crystal orb hero, live battle feed,
+    leaderboard, and counter cards (warriors online, trades cast, gold mined,
+    win-rate)
+- "Enter The Dungeon" / "Log In" buttons trigger the existing Deriv OIDC flow
+    (`requestOidcAuthentication` + OAuth fallback). "Become a Warrior" opens
+    the Deriv signup flow.
+- Routing changes (`src/app/App.tsx`):
+    - `/` now serves the landing page (no app chrome)
+    - The original bot dashboard moved to `/dashboard`
+    - Existing routes (`/free-bots`, `/analysis-tool`, `/callback`,
+      `/endpoint`) continue to work and stay wrapped in `Layout`
+- `standalone_routes.bot` updated to `${origin}/dashboard` so the header logo
+    and mobile menu point at the dashboard, not the landing page
+- OAuth callback now redirects users to `/dashboard?account=...` after a
+    successful login (was a broken `bot/?account=...` path)
+- Files: `src/pages/landing/index.tsx`, `src/pages/landing/landing.scss`
+
 ### Free Bots Feature (December 2025)
 - Added Free Bots page with 12 pre-built trading bot templates
 - Bot cards display with category filtering (Speed Trading, AI Trading, Pattern Analysis, etc.)

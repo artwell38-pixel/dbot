@@ -69,7 +69,7 @@ const getDerivDomain = (service: Service): string => {
  */
 export const standalone_routes = {
     account_settings: `${getDerivDomain('derivHub')}/accounts`,
-    bot: `${window.location.origin}`,
+    bot: `${window.location.origin}/dashboard`,
     cashier: `${getDerivDomain('derivApp')}/cashier/`,
     cashier_deposit: `${getDerivDomain('derivApp')}/cashier/deposit`,
     cashier_p2p: `${getDerivDomain('derivApp')}/cashier/p2p`,

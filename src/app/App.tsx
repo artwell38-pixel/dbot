@@ -1,7 +1,7 @@
 import { initSurvicate } from '../public-path';
 import { lazy, Suspense } from 'react';
 import React from 'react';
-import { createBrowserRouter, createRoutesFromElements, Route, RouterProvider } from 'react-router-dom';
+import { createBrowserRouter, createRoutesFromElements, Outlet, Route, RouterProvider } from 'react-router-dom';
 import ChunkLoader from '@/components/loader/chunk-loader';
 import RoutePromptDialog from '@/components/route-prompt-dialog';
 import { crypto_currencies_display_order, fiat_currencies_display_order } from '@/components/shared';
@@ -18,6 +18,7 @@ const Layout = lazy(() => import('../components/layout'));
 const AppRoot = lazy(() => import('./app-root'));
 const FreeBots = lazy(() => import('../pages/free-bots'));
 const AnalysisTool = lazy(() => import('../pages/analysis-tool'));
+const Landing = lazy(() => import('../pages/landing'));
 
 const { TRANSLATIONS_CDN_URL, R2_PROJECT_NAME, CROWDIN_BRANCH_NAME } = process.env;
 const i18nInstance = initializeI18n({
@@ -39,26 +40,30 @@ const SuspenseWrapper = ({ children }: { children: React.ReactNode }) => {
 const router = createBrowserRouter(
     createRoutesFromElements(
         <Route
-            path='/'
             element={
                 <SuspenseWrapper>
                     <TranslationProvider defaultLang='EN' i18nInstance={i18nInstance}>
                         <StoreProvider>
                             <RoutePromptDialog />
                             <CoreStoreProvider>
-                                <Layout />
+                                <Outlet />
                             </CoreStoreProvider>
                         </StoreProvider>
                     </TranslationProvider>
                 </SuspenseWrapper>
             }
         >
-            {/* All child routes will be passed as children to Layout */}
-            <Route index element={<AppRoot />} />
-            <Route path='endpoint' element={<Endpoint />} />
-            <Route path='callback' element={<CallbackPage />} />
-            <Route path='free-bots' element={<FreeBots />} />
-            <Route path='analysis-tool' element={<AnalysisTool />} />
+            {/* Standalone landing page – no app chrome */}
+            <Route path='/' element={<Landing />} />
+
+            {/* App routes wrapped in the original Layout (header, footer, etc.) */}
+            <Route element={<Layout />}>
+                <Route path='dashboard' element={<AppRoot />} />
+                <Route path='endpoint' element={<Endpoint />} />
+                <Route path='callback' element={<CallbackPage />} />
+                <Route path='free-bots' element={<FreeBots />} />
+                <Route path='analysis-tool' element={<AnalysisTool />} />
+            </Route>
         </Route>
     )
 );
