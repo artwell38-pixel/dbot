@@ -4,6 +4,7 @@ import { requestOidcAuthentication } from '@deriv-com/auth-client';
 import { generateOAuthURL } from '@/components/shared';
 import { standalone_routes } from '@/components/shared/utils/routes/routes';
 import { handleOidcAuthFailure } from '@/utils/auth-utils';
+import DTLogo from '@/components/dt-logo';
 import './landing.scss';
 
 type Instrument = {
@@ -466,26 +467,17 @@ const Landing: React.FC = () => {
             <header className='dt__header'>
                 <nav className='dt__nav'>
                     <div className='dt__nav-brand'>
-                        <div className='dt__nav-logo'>
-                            <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2.5'>
-                                <path d='m3 17 5-5 4 4 9-10' />
-                                <path d='M14 6h7v7' />
-                            </svg>
-                        </div>
-                        <div className='dt__nav-name'>
-                            The Dungeon <em>Traders</em>
-                        </div>
+                        <DTLogo size={36} showText={true} />
                     </div>
                     <div className='dt__nav-links'>
                         <a className='is-active' href='#home'>
                             Home
                         </a>
-                        <a href='#start'>Start Here</a>
-                        <a href='#software'>Software</a>
-                        <a href='#academy'>Academy</a>
-                        <a href='#analysis'>Analysis Lab</a>
+                        <a href='/free-bots'>Free Bots</a>
+                        <a href='/calculator'>Profit Calculator</a>
+                        <a href='/dashboard'>Bot Builder</a>
                         <a href='#voices'>Testimonials</a>
-                        <a href='#join'>Contact</a>
+                        <a href='/admin'>Admin</a>
                     </div>
                     <div className='dt__nav-actions'>
                         <button className='dt__btn dt__btn--text' onClick={handleExplore}>
@@ -800,32 +792,26 @@ const Landing: React.FC = () => {
                 </div>
             </section>
 
-            {/* CTA */}
+            {/* CTA — pivot to in-app tools, no repetition of hero */}
             <section className='dt__section dt__section--cta' id='join'>
                 <div className='dt__cta'>
                     <h2>
-                        Ready to trade like a <em>legend?</em>
+                        Already inside? Pick your <em>weapon.</em>
                     </h2>
                     <p>
-                        Open a free demo account in under a minute, or sign in with your Deriv credentials and
-                        jump straight into the dungeon.
+                        Browse 28+ battle-tested bots, plan your risk for the next 30 days, or jump straight into
+                        the Bot Builder and start scripting your own edge.
                     </p>
                     <div className='dt__cta-actions'>
-                        <button
-                            className='dt__btn dt__btn--red'
-                            onClick={handleEnter}
-                            disabled={loggingIn}
-                        >
-                            <Icon.Rocket />
-                            {loggingIn ? 'Opening Account…' : 'Create Free Trading Account'}
-                            <Icon.Arrow />
-                        </button>
-                        <button className='dt__btn dt__btn--dark' onClick={handleSignup}>
-                            Open Live Account
-                        </button>
-                        <button className='dt__btn dt__btn--ghost' onClick={handleExplore}>
-                            Explore the Trading Hall <Icon.Arrow />
-                        </button>
+                        <a className='dt__btn dt__btn--red' href='/free-bots'>
+                            Browse Free Bots <Icon.Arrow />
+                        </a>
+                        <a className='dt__btn dt__btn--dark' href='/calculator'>
+                            30-Day Profit Calculator
+                        </a>
+                        <a className='dt__btn dt__btn--ghost' href='/dashboard'>
+                            Open Bot Builder <Icon.Arrow />
+                        </a>
                     </div>
                 </div>
             </section>

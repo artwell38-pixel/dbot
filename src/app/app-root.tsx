@@ -3,11 +3,68 @@ import { observer } from 'mobx-react-lite';
 import ErrorBoundary from '@/components/error-component/error-boundary';
 import ErrorComponent from '@/components/error-component/error-component';
 import ChunkLoader from '@/components/loader/chunk-loader';
-import { api_base } from '@/external/bot-skeleton';
+import { api_base, load, save_types } from '@/external/bot-skeleton';
 import { useStore } from '@/hooks/useStore';
 import useTMB from '@/hooks/useTMB';
 import { localize } from '@deriv-com/translations';
 import './app-root.scss';
+
+const PENDING_BOT_KEY = 'dt_pending_bot_v1';
+
+/**
+ * Picks up a bot stashed by the Free Bots page (when the user clicked "Load
+ * into Bot Builder" before the Blockly workspace was ready) and loads it once
+ * the workspace becomes available.
+ */
+const usePendingBotAutoLoad = (dashboard?: { setActiveTab: (n: number) => void }) => {
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const raw = sessionStorage.getItem(PENDING_BOT_KEY);
+        if (!raw) return;
+        let parsed: { name: string; xml: string } | null = null;
+        try {
+            parsed = JSON.parse(raw);
+        } catch {
+            sessionStorage.removeItem(PENDING_BOT_KEY);
+            return;
+        }
+        if (!parsed?.xml) return;
+
+        let attempts = 0;
+        const maxAttempts = 60; // ~30s
+        const tryLoad = async () => {
+            attempts += 1;
+            const ws = (window as any).Blockly?.derivWorkspace;
+            if (!ws) {
+                if (attempts >= maxAttempts) {
+                    sessionStorage.removeItem(PENDING_BOT_KEY);
+                    return;
+                }
+                setTimeout(tryLoad, 500);
+                return;
+            }
+            try {
+                await load({
+                    block_string: parsed!.xml,
+                    file_name: parsed!.name,
+                    workspace: ws,
+                    from: save_types.LOCAL,
+                    drop_event: null,
+                    strategy_id: null,
+                    showIncompatibleStrategyDialog: null,
+                });
+                dashboard?.setActiveTab(1);
+                window.location.hash = 'bot_builder';
+            } catch (err) {
+                console.error('Auto-load pending bot failed:', err);
+            } finally {
+                sessionStorage.removeItem(PENDING_BOT_KEY);
+            }
+        };
+        // Give the workspace a moment to mount on first paint
+        setTimeout(tryLoad, 600);
+    }, [dashboard]);
+};
 
 const AppContent = lazy(() => import('./app-content'));
 
@@ -91,6 +148,8 @@ const AppRoot = () => {
         initializeApi();
         return () => clearTimeout(timeoutId);
     }, [is_tmb_check_complete]);
+
+    usePendingBotAutoLoad(store?.dashboard);
 
     if (!store || !is_api_initialized) return <AppRootLoader />;
 

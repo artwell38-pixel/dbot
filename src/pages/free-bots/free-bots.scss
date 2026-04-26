@@ -1,225 +1,428 @@
-.free-bots {
-    padding: 24px;
-    max-width: 1400px;
+.fb {
+    --fb-bg: #07090d;
+    --fb-bg-2: #0d1118;
+    --fb-card: #131923;
+    --fb-card-2: #181f2b;
+    --fb-border: rgba(255, 255, 255, 0.08);
+    --fb-border-strong: rgba(255, 255, 255, 0.16);
+    --fb-text: #e8ecf3;
+    --fb-text-dim: #8a93a4;
+    --fb-text-muted: #5d6577;
+    --fb-red: #ed2837;
+    --fb-green: #1ec885;
+    --accent: #ed2837;
+
+    min-height: calc(100vh - 80px);
+    padding: 32px 24px 64px;
+    max-width: 1320px;
     margin: 0 auto;
-    min-height: calc(100vh - 200px);
+    color: var(--fb-text);
+    font-family: 'Inter', 'Helvetica Neue', sans-serif;
 
-    &__header {
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    /* hero */
+    &__hero {
         text-align: center;
-        margin-bottom: 32px;
+        margin-bottom: 48px;
     }
 
-    &__title {
-        font-size: 32px;
-        font-weight: 700;
-        margin-bottom: 12px;
-        color: var(--text-general);
-        background: linear-gradient(135deg, var(--brand-red-coral) 0%, #ff6b6b 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
+    &__hero-eyebrow {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(237, 40, 55, 0.12);
+        border: 1px solid rgba(237, 40, 55, 0.3);
+        color: #ff3d4c;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        margin-bottom: 16px;
     }
 
-    &__subtitle {
-        font-size: 16px;
-        color: var(--text-less-prominent);
-        max-width: 600px;
-        margin: 0 auto;
+    &__hero-title {
+        margin: 0 0 14px;
+        font-size: clamp(28px, 4vw, 44px);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+        color: var(--fb-text);
+
+        em {
+            color: var(--fb-red);
+            font-style: normal;
+        }
+    }
+
+    &__hero-sub {
+        margin: 0 auto 28px;
+        max-width: 720px;
+        font-size: 15px;
         line-height: 1.6;
+        color: var(--fb-text-dim);
     }
 
-    &__categories {
+    &__toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px;
+        justify-content: center;
+        margin-top: 28px;
+    }
+
+    &__search {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        background: var(--fb-card);
+        border: 1px solid var(--fb-border);
+        border-radius: 12px;
+        min-width: 280px;
+        flex: 1;
+        max-width: 420px;
+        color: var(--fb-text-dim);
+        transition: border-color 0.2s ease;
+
+        &:focus-within {
+            border-color: var(--fb-red);
+            color: var(--fb-text);
+        }
+
+        svg {
+            flex-shrink: 0;
+        }
+
+        input {
+            flex: 1;
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--fb-text);
+            font-family: inherit;
+            font-size: 14px;
+
+            &::placeholder {
+                color: var(--fb-text-muted);
+            }
+        }
+    }
+
+    &__cats {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
         justify-content: center;
-        margin-bottom: 32px;
     }
 
-    &__category-btn {
-        padding: 8px 16px;
-        border: 1px solid var(--border-normal);
-        border-radius: 20px;
-        background: var(--general-main-1);
-        color: var(--text-general);
-        font-size: 14px;
+    &__cat {
+        --cat: var(--fb-red);
+        padding: 8px 14px;
+        background: var(--fb-card);
+        border: 1px solid var(--fb-border);
+        border-radius: 999px;
+        color: var(--fb-text-dim);
+        font-size: 13px;
+        font-weight: 600;
         cursor: pointer;
-        transition: all 0.2s ease;
+        font-family: inherit;
+        transition: all 0.18s ease;
 
         &:hover {
-            border-color: var(--brand-red-coral);
-            color: var(--brand-red-coral);
+            color: var(--fb-text);
+            border-color: var(--cat);
         }
 
-        &--active {
-            background: var(--brand-red-coral);
-            border-color: var(--brand-red-coral);
-            color: white;
+        &.is-active {
+            background: var(--cat);
+            border-color: var(--cat);
+            color: #fff;
+        }
+    }
 
-            &:hover {
-                color: white;
+    /* sections */
+    &__section {
+        margin-bottom: 48px;
+    }
+
+    &__sec-head {
+        margin-bottom: 20px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--fb-border);
+
+        h2 {
+            margin: 0 0 6px;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--fb-text);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+
+            em {
+                color: var(--fb-red);
+                font-style: normal;
+                font-weight: 600;
+                font-size: 16px;
             }
+        }
+
+        p {
+            margin: 0;
+            font-size: 14px;
+            color: var(--fb-text-dim);
+        }
+    }
+
+    &__sec-icon {
+        display: inline-grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--accent);
+
+        svg {
+            width: 18px;
+            height: 18px;
         }
     }
 
     &__grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 24px;
-        margin-bottom: 32px;
-    }
+        gap: 18px;
+        grid-template-columns: 1fr;
 
-    &__card {
-        background: var(--general-main-1);
-        border-radius: 16px;
-        padding: 24px;
-        box-shadow: 0 4px 20px rgb(0 0 0 / 8%);
-        border: 1px solid var(--border-normal);
-        transition: all 0.3s ease;
-        display: flex;
-        flex-direction: column;
-
-        &:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 30px rgb(0 0 0 / 12%);
-            border-color: var(--brand-red-coral);
+        @media (min-width: 600px) {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        @media (min-width: 980px) {
+            grid-template-columns: repeat(3, 1fr);
         }
     }
 
-    &__card-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 16px;
-    }
-
-    &__card-icon {
-        font-size: 32px;
-        line-height: 1;
-    }
-
-    &__card-category {
-        font-size: 12px;
-        padding: 4px 10px;
-        border-radius: 12px;
-        background: var(--general-section-1);
-        color: var(--text-less-prominent);
-        font-weight: 500;
-    }
-
-    &__card-title {
-        font-size: 18px;
-        font-weight: 600;
-        color: var(--text-general);
-        margin-bottom: 8px;
-        line-height: 1.3;
-    }
-
-    &__card-description {
+    &__empty {
+        text-align: center;
+        padding: 48px;
+        color: var(--fb-text-dim);
         font-size: 14px;
-        color: var(--text-less-prominent);
-        line-height: 1.6;
-        margin-bottom: 20px;
+    }
+
+    &__foot {
+        text-align: center;
+        margin-top: 48px;
+        padding-top: 24px;
+        border-top: 1px solid var(--fb-border);
+        font-size: 12px;
+        color: var(--fb-text-muted);
+    }
+}
+
+/* card */
+.fb-card {
+    --accent: #ed2837;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 22px;
+    background: linear-gradient(180deg, #131923 0%, #0e131c 100%);
+    border: 1px solid var(--fb-border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.25s ease;
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--accent);
+        opacity: 0.85;
+    }
+
+    &:hover {
+        transform: translateY(-4px);
+        border-color: var(--accent);
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+    }
+
+    &--premium {
+        border: 1px solid rgba(237, 40, 55, 0.45);
+        background:
+            radial-gradient(ellipse 80% 60% at 50% 0%, rgba(237, 40, 55, 0.18), transparent 80%),
+            linear-gradient(180deg, #1a1219 0%, #0f1218 100%);
+        box-shadow: 0 0 0 1px rgba(237, 40, 55, 0.18) inset;
+
+        &::before {
+            height: 4px;
+            background: linear-gradient(90deg, #d4af37, #ed2837, #d4af37);
+        }
+    }
+
+    &__premium-flag {
+        position: absolute;
+        top: 10px;
+        right: -32px;
+        transform: rotate(35deg);
+        background: linear-gradient(90deg, #ed2837, #b51420);
+        color: #fff;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        padding: 4px 36px;
+        box-shadow: 0 4px 12px rgba(237, 40, 55, 0.4);
+        z-index: 1;
+    }
+
+    &__top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 14px;
+    }
+
+    &__icon {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: color-mix(in srgb, var(--accent) 18%, transparent);
+        color: var(--accent);
+
+        svg {
+            width: 22px;
+            height: 22px;
+        }
+    }
+
+    &__rate {
+        text-align: right;
+    }
+
+    &__rate-value {
+        font-size: 24px;
+        font-weight: 800;
+        line-height: 1;
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__rate-label {
+        margin-top: 4px;
+        font-size: 10px;
+        color: var(--fb-text-muted);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+
+    &__cat {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--accent);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    &__title {
+        margin: 0 0 8px;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.3;
+        color: #fff;
+    }
+
+    &__desc {
+        margin: 0 0 16px;
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--fb-text-dim);
         flex-grow: 1;
     }
 
-    &__card-btn {
+    &__market {
         display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+        font-size: 12px;
+        color: var(--fb-text-muted);
+    }
+
+    &__market-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--fb-green);
+        box-shadow: 0 0 6px var(--fb-green);
+    }
+
+    &__btn {
+        display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
         width: 100%;
-        padding: 12px 20px;
-        background: linear-gradient(135deg, var(--brand-red-coral) 0%, #ff6b6b 100%);
-        color: white;
+        padding: 12px 16px;
         border: none;
-        border-radius: 8px;
-        font-size: 14px;
-        font-weight: 600;
+        border-radius: 10px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
         cursor: pointer;
-        transition: all 0.2s ease;
+        font-family: inherit;
+        transition:
+            transform 0.15s ease,
+            box-shadow 0.18s ease,
+            opacity 0.18s ease;
 
         &:hover:not(:disabled) {
-            transform: scale(1.02);
-            box-shadow: 0 4px 12px rgb(255 68 68 / 30%);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 40%, transparent);
         }
 
         &:disabled {
             opacity: 0.7;
-            cursor: not-allowed;
+            cursor: progress;
         }
 
         svg {
-            transition: transform 0.2s ease;
+            transition: transform 0.18s ease;
         }
 
         &:hover:not(:disabled) svg {
-            transform: translateX(4px);
+            transform: translateX(3px);
         }
     }
 
-    &__card-btn-loading {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-
-        &::after {
-            content: '';
-            width: 14px;
-            height: 14px;
-            border: 2px solid white;
-            border-top-color: transparent;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
+    &__spin {
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(255, 255, 255, 0.4);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: fb-spin 0.7s linear infinite;
     }
+}
 
-    &__footer {
-        text-align: center;
-        padding: 24px;
-        border-top: 1px solid var(--border-normal);
-        margin-top: 16px;
-
-        p {
-            font-size: 13px;
-            color: var(--text-less-prominent);
-            margin: 0;
-        }
-    }
-
-    @keyframes spin {
-        to {
-            transform: rotate(360deg);
-        }
-    }
-
-    @media (max-width: 768px) {
-        padding: 16px;
-
-        &__title {
-            font-size: 24px;
-        }
-
-        &__subtitle {
-            font-size: 14px;
-        }
-
-        &__grid {
-            grid-template-columns: 1fr;
-            gap: 16px;
-        }
-
-        &__card {
-            padding: 20px;
-        }
-
-        &__categories {
-            gap: 6px;
-        }
-
-        &__category-btn {
-            padding: 6px 12px;
-            font-size: 13px;
-        }
+@keyframes fb-spin {
+    to {
+        transform: rotate(360deg);
     }
 }

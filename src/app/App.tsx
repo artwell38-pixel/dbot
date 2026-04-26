@@ -19,6 +19,8 @@ const AppRoot = lazy(() => import('./app-root'));
 const FreeBots = lazy(() => import('../pages/free-bots'));
 const AnalysisTool = lazy(() => import('../pages/analysis-tool'));
 const Landing = lazy(() => import('../pages/landing'));
+const Calculator = lazy(() => import('../pages/calculator'));
+const AdminPage = lazy(() => import('../pages/admin'));
 
 const { TRANSLATIONS_CDN_URL, R2_PROJECT_NAME, CROWDIN_BRANCH_NAME } = process.env;
 const i18nInstance = initializeI18n({
@@ -53,8 +55,10 @@ const router = createBrowserRouter(
                 </SuspenseWrapper>
             }
         >
-            {/* Standalone landing page – no app chrome */}
+            {/* Standalone routes – no app chrome, no Deriv login required */}
             <Route path='/' element={<Landing />} />
+            <Route path='calculator' element={<Calculator />} />
+            <Route path='admin' element={<AdminPage />} />
 
             {/* App routes wrapped in the original Layout (header, footer, etc.) */}
             <Route element={<Layout />}>

@@ -1,8 +1,14 @@
-# Deriv Bot
+# The Dungeon Traders (Deriv Bot fork)
 
 ## Overview
 
-Deriv Bot is a web-based automated trading platform that allows users to create trading bots without coding. The application uses a visual block-based programming interface (powered by Blockly) to let users design trading strategies. Users can build bots from scratch, use quick strategies, or import existing bot configurations. The platform supports both demo and real trading accounts through the Deriv trading API.
+The Dungeon Traders is a rebranded fork of the Deriv Bot platform — a web-based automated trading platform that allows users to create trading bots visually with Blockly. On top of the original Deriv platform we've added:
+
+- A custom dark/red **landing page** (`/`) with live ticker, hero chart card, stats, testimonials and CTAs.
+- A redesigned **Free Bots vault** (`/free-bots`) presenting 28+ bots categorised by strategy (Even/Odd, Over/Under, Rise/Fall, Digit Match, AI Strategy, Speed Trading, Accumulators) with a 98%-win-rate Panther Premium row.
+- A **30-day Profit Calculator** (`/calculator`) — pure-client risk planner with stake / SL / TP / daily-target recommendations and a 30-day compounding calendar.
+- A frontend-only **Admin Console** (`/admin`) gated by `admin@digitalpanthers.com` / `Mulloh1998.` to manage premium bots, members (locally cached Deriv accounts), additional admin accounts, and site settings.
+- A panther-shield **DT logo** used across the landing, admin and calculator pages.
 
 ## User Preferences
 
@@ -110,3 +116,28 @@ Preferred communication style: Simple, everyday language.
 - Responsive card design with hover effects and loading states
 - Bot XML files stored in `/public/bots/` directory
 - Files: `src/pages/free-bots/index.tsx`, `src/pages/free-bots/free-bots.scss`
+## Dungeon Traders additions (2026-04)
+
+### Routes
+- `/` — Landing page (standalone, no Deriv login)
+- `/free-bots` — Bot vault (in Layout, optional Deriv login)
+- `/calculator` — 30-day Profit Calculator (standalone)
+- `/admin` — Admin Console (standalone, localStorage auth)
+- `/dashboard` — Original Deriv Bot Builder (Layout + OIDC)
+
+### Bot loading flow (Free Bots → Bot Builder)
+- Each bot card calls `loadBot(bot)` which fetches the XML from `/public/bots/`.
+- If the Blockly workspace is already mounted, `load()` is called directly and the dashboard tab switches to Bot Builder.
+- If not (user came straight to /free-bots), the XML is stashed in `sessionStorage["dt_pending_bot_v1"]` and the page navigates to `/dashboard#bot_builder`. `usePendingBotAutoLoad` in `src/app/app-root.tsx` polls `window.Blockly.derivWorkspace` and loads the stashed bot once available.
+
+### Premium bot system
+- Static premium bots: `PREMIUM_HOUSE_BOTS` in `src/pages/free-bots/bots-catalog.ts` — one per category, 98% win-rate badge.
+- Custom premium bots: admins upload an XML via the Premium Bots tab (`src/pages/admin/index.tsx`). Stored as `localStorage["dt_premium_bots_v1"]`. The Free Bots page listens for the `dt-bots-updated` window event to refresh.
+
+### Admin auth (frontend-only)
+- `src/utils/admin-auth.ts` manages a localStorage session (`dt_admin_session_v1`) and admin account list (`dt_admin_accounts_v1`).
+- Default super-admin is always restored if missing: `admin@digitalpanthers.com` / `Mulloh1998.`.
+- **Important caveat**: this gate is client-side only and does NOT secure server resources. To support real platform-wide member management or secured premium content, a backend (e.g. PostgreSQL + an auth provider) would be required.
+
+### Bot files
+All XML strategies live under `public/bots/` and are referenced by `fileName` in `src/pages/free-bots/bots-catalog.ts`. To add a static bot: drop the XML into `public/bots/`, add an entry to `STATIC_BOTS` (or `PREMIUM_HOUSE_BOTS`), pick the right category and you're done.
